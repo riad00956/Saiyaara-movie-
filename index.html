@@ -1,0 +1,87 @@
+<!DOCTYPE html><html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Simple Video Player</title>
+  <style>
+    :root { --bg:#0f172a; --card:#111827; --text:#e5e7eb; --accent:#22d3ee; }
+    *{box-sizing:border-box}
+    body{margin:0; font-family:system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial; background:linear-gradient(180deg,#0b1022,#0f172a); color:var(--text);}
+    .wrap{min-height:100dvh; display:grid; place-items:center; padding:24px}
+    .card{width:min(900px,95vw); background:rgba(17,24,39,.7); border:1px solid rgba(255,255,255,.06); border-radius:20px; box-shadow:0 10px 30px rgba(0,0,0,.35); padding:20px; backdrop-filter:blur(6px)}
+    h1{margin:0 0 8px; font-size:clamp(20px,4vw,28px)}
+    p{margin:0 0 16px; opacity:.85}
+    .player{position:relative; border-radius:16px; overflow:hidden; background:#000}
+    video{display:block; width:100%; height:auto}
+    .controls{display:flex; gap:10px; flex-wrap:wrap; align-items:center; justify-content:space-between; padding:12px 0}
+    .left, .right{display:flex; gap:10px; align-items:center}
+    button, label.select { appearance:none; border:1px solid rgba(255,255,255,.15); background:#0b1220; color:var(--text); padding:10px 14px; border-radius:12px; cursor:pointer; font-weight:600 }
+    button:hover, label.select:hover{ border-color:var(--accent) }
+    input[type="file"]{ display:none }
+    .hint{font-size:12px; opacity:.7}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <h1>কি ভাইয়া, মুভি দেখবা 🙂</h1>
+      <p>ধন্যবাদ দিতে<code>ভুলে যেও না</code> আর ভাইয়া এই লিংকটা কারোর কাছে শেয়ার করো না 😐</p><div class="player">
+    <video id="vid" controls preload="metadata" poster="" playsinline>
+      <source id="src" src="my.mp4" type="video/mp4" />
+      আপনার ব্রাউজার ভিডিও ট্যাগ সাপোর্ট করে না।
+    </video>
+  </div>
+
+  <div class="controls">
+    <div class="left">
+      <button id="playPause" type="button">▶️ Play/Pause</button>
+      <button id="mute" type="button">🔇 Mute/Unmute</button>
+      <button id="rew" type="button">⏪ 10s</button>
+      <button id="ff" type="button">⏩ 10s</button>
+    </div>
+    <div class="right">
+      <label class="select" for="file">📁 Choose Video</label>
+      <input id="file" type="file" accept="video/mp4,video/webm,video/*" />
+    </div>
+  </div>
+  <p class="hint">টিপস: মোবাইলে ফুলস্ক্রিন আইকন চাপুন। ডেস্কটপে <kbd>Space</kbd> = Play/Pause, <kbd>M</kbd> = Mute।</p>
+</div>
+
+  </div>  <script>
+    const v = document.getElementById('vid');
+    const fileInput = document.getElementById('file');
+    const playPause = document.getElementById('playPause');
+    const mute = document.getElementById('mute');
+    const rew = document.getElementById('rew');
+    const ff = document.getElementById('ff');
+
+    // Gracefully handle missing my.mp4 (show message on error)
+    v.addEventListener('error', () => {
+      console.warn('Could not auto-load my.mp4. Please choose a file.');
+    }, { once: true });
+
+    fileInput.addEventListener('change', (e) => {
+      const f = e.target.files?.[0];
+      if (!f) return;
+      const url = URL.createObjectURL(f);
+      v.src = url;
+      v.play().catch(()=>{});
+    });
+
+    playPause.addEventListener('click', () => {
+      if (v.paused) v.play(); else v.pause();
+    });
+    mute.addEventListener('click', () => v.muted = !v.muted);
+    rew.addEventListener('click', () => v.currentTime = Math.max(0, v.currentTime - 10));
+    ff.addEventListener('click', () => v.currentTime = Math.min((v.duration||1e9), v.currentTime + 10));
+
+    // Keyboard shortcuts
+    document.addEventListener('keydown', (e) => {
+      if (['INPUT','TEXTAREA'].includes(e.target.tagName)) return;
+      if (e.code === 'Space'){ e.preventDefault(); v.paused ? v.play() : v.pause(); }
+      if (e.key.toLowerCase() === 'm'){ v.muted = !v.muted; }
+      if (e.key === 'ArrowLeft'){ v.currentTime = Math.max(0, v.currentTime - 5); }
+      if (e.key === 'ArrowRight'){ v.currentTime = Math.min((v.duration||1e9), v.currentTime + 5); }
+    });
+  </script></body>
+  </html>
